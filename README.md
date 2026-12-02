@@ -75,7 +75,7 @@ files/plugins/cn.sbzyb.plugin.theme/
   "version": "1.0.0",
   "author": "nidie2580",
   "description": "一键循环切换强调色",
-  "minAppVersion": 241,
+  "minAppVersion": 242,
   "entry": "main.js",
   "permissions": ["ui.theme", "ui.toast", "storage"]
 }
@@ -89,7 +89,7 @@ files/plugins/cn.sbzyb.plugin.theme/
 | `entry` | ✅ | 入口脚本，默认 `main.js` |
 | `author` | | 作者 |
 | `description` | | 一句话说明 |
-| `minAppVersion` | | 要求的最低助手 versionCode（当前是 241） |
+| `minAppVersion` | | 要求的最低助手 versionCode（当前是 242） |
 | `permissions` | | 能力声明，见[权限](#权限) |
 
 完整校验规则见 [`schema/manifest.schema.json`](schema/manifest.schema.json)。

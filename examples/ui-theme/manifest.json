@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "author": "nidie2580",
   "description": "一键循环切换强调色，保存到应用配置，重启后生效。",
-  "minAppVersion": 241,
+  "minAppVersion": 242,
   "entry": "main.js",
   "permissions": ["ui.theme", "ui.toast", "storage"]
 }

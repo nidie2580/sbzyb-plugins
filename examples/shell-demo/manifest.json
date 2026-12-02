@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "author": "nidie2580",
   "description": "演示如何通过终端读取设备信息。首次运行会弹出命令确认框。",
-  "minAppVersion": 241,
+  "minAppVersion": 242,
   "entry": "main.js",
   "permissions": ["shell.exec", "ui.dialog", "ui.toast"]
 }
