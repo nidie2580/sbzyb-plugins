@@ -34,7 +34,47 @@
    adb push examples/ui-theme /sdcard/Android/data/cn.sbzyb.helper/files/plugins/cn.sbzyb.plugin.theme
    ```
 
-装好后在「插件中心」里能看到它，点「运行」执行 `onRun()`。
+装好后在「插件中心」里能看到它，点「运行」执行 `onRun()`；有独立界面的插件会多一个「打开界面」。
+
+### 从 Git 仓库安装（推荐）
+
+插件中心 → 从仓库安装，填：
+
+```
+nidie2580/sbzyb-plugin-repo
+```
+
+助手会去读仓库根目录的 `sbzyb-repo.json`。支持三种写法：
+
+- `owner/repo`（GitHub）
+- `https://github.com/owner/repo`
+- 任意 `https://…/sbzyb-repo.json`
+
+索引格式：
+
+```json
+{
+  "schema": 1,
+  "name": "我的插件集",
+  "plugins": [
+    {
+      "id": "cn.sbzyb.plugin.demo",
+      "name": "示例",
+      "version": "1.0.0",
+      "description": "一句话说明",
+      "author": "you",
+      "zip": "dist/demo-1.0.0.sbzp",
+      "mirror": "https://raw.githubusercontent.com/you/repo/HEAD/dist/demo-1.0.0.sbzp",
+      "sha256": "可选，填了就校验",
+      "homepage": "https://github.com/you/repo"
+    }
+  ]
+}
+```
+
+`zip` 支持相对路径。开发时会先试 raw.githubusercontent，再回退 jsDelivr（国内网络更稳）。
+
+安装前会列出插件申请的权限，确认后才落盘。
 
 ---
 
@@ -86,7 +126,7 @@ files/plugins/cn.sbzyb.plugin.theme/
 | `id` | ✅ | 全局唯一，`[A-Za-z0-9][A-Za-z0-9._-]{1,63}`，建议反向域名 |
 | `name` | ✅ | 显示名称，最长 40 字 |
 | `version` | ✅ | 插件版本 |
-| `entry` | ✅ | 入口脚本，默认 `main.js` |
+| `entry` | | 入口脚本，默认 `main.js`；只有界面、没有脚本时可省略 |
 | `author` | | 作者 |
 | `description` | | 一句话说明 |
 | `minAppVersion` | | 要求的最低助手 versionCode（当前是 242） |
@@ -95,6 +135,50 @@ files/plugins/cn.sbzyb.plugin.theme/
 完整校验规则见 [`schema/manifest.schema.json`](schema/manifest.schema.json)。
 
 ---
+
+## 独立界面
+
+在清单里声明 `ui`，插件就有了自己的页面（类似 KernelSU 的 WebUI）：
+
+```json
+"ui": {
+  "page": "index.html",
+  "title": "主题工坊",
+  "nav": { "title": "主题", "icon": "palette" }
+}
+```
+
+- 插件中心会出现「打开界面」，点进去是全屏 WebView
+- `nav` 可选，声明后会在主界面侧边栏（宽屏）或底部页签上方（窄屏）加一个入口
+- 页面可以用自己的 CSS / JS / 图片，路径相对插件目录
+- 宿主加载顺序：页面 HTML → `SBZYB` API → `entry` 脚本 → 调用 `window.onReady(plugin)`
+
+页面可以导出这几个钩子：
+
+```js
+window.onReady = function (plugin) { /* 初始化控件 */ };
+
+window.onBack = function () {
+  // 返回 true 表示页面自己处理了返回键，不关闭
+  return false;
+};
+
+window.__sbzyb_overlay_action = function (value) {
+  // 用户在悬浮窗上点了按钮
+};
+```
+
+页面专属 API：
+
+```js
+await SBZYB.ui.setTitle('新标题');
+await SBZYB.ui.close();          // 关闭页面
+await SBZYB.ui.overlay({         // 需要 window.overlay + 用户授权
+  title: '提示', text: '正文',
+  buttons: [{ text: '好', value: 'ok' }]
+});
+await SBZYB.ui.overlayHide();
+```
 
 ## API 参考
 
@@ -166,13 +250,14 @@ await SBZYB.log('调试信息');   // 需要 log 权限，写入 logcat（tag: S
 
 | 权限 | 授予方式 | 说明 |
 |---|---|---|
-| `ui.toast` | 声明即可 | 弹轻提示 |
-| `ui.dialog` | 声明即可 | 弹对话框 |
-| `ui.theme` | 声明即可 | 修改强调色 |
+| `ui.toast` | 无需声明 | 弹轻提示 |
+| `ui.dialog` | 无需声明 | 弹对话框 |
+| `ui.theme` | 声明即可 | 修改强调色 / 深浅色 / 风格 |
 | `storage` | 声明即可 | 插件私有键值存储 |
 | `log` | 声明即可 | 写 logcat |
-| `net` | 声明即可 | **不声明则插件完全断网** |
-| `shell.exec` | 声明 + **用户单独授权** | 执行终端命令，默认每次确认 |
+| `net` | 声明 + **用户授权** | 不授权时插件完全断网 |
+| `shell.exec` | 声明 + **用户授权** | 执行终端命令，默认每次确认 |
+| `window.overlay` | 声明 + **用户授权** | 悬浮窗，尺寸/边距由宿主强制限制 |
 
 `shell.exec` 是唯一需要二次授权的权限。授权按钮在插件中心的插件卡片上。
 
@@ -180,7 +265,10 @@ await SBZYB.log('调试信息');   // 需要 log 权限，写入 logcat（tag: S
 
 ## 安全边界
 
-这几条写死在宿主里，插件绕不过去：
+先说清楚：**危险命令黑名单只是防误操作，不是安全沙箱。**
+授权 `shell.exec` 等于把调试通道交给插件，请只安装来源可信的插件。
+
+以下是宿主强制执行、插件绕不过去的部分：
 
 1. **命令默认每次确认**
    确认框里显示完整命令、来源插件 id。用户拒绝就抛错，插件无法重试绕过。
@@ -201,15 +289,19 @@ await SBZYB.log('调试信息');   // 需要 log 权限，写入 logcat（tag: S
    真正的功能开关在宿主代码里，插件无法通过改 JS 解锁。
 
 4. **默认断网**
-   没有 `net` 权限时，插件的 WebView 被设为禁止加载任何网络资源，
-   拿不到外部数据，也无法把设备信息外传。
+   `net` 需要用户在插件中心单独授权，未授权时 WebView 禁止加载任何网络资源。
 
 5. **一次运行一个沙箱**
    每次运行创建独立 WebView，结束或超时（60 秒）后立即销毁。
    插件之间不共享全局状态，也没有常驻能力。
 
 6. **安装防路径穿越**
-   解压 `.sbzp` 时拒绝含 `..` 或绝对路径的条目。
+   解压 `.sbzp` / `.zip` 时拒绝含 `..` 或绝对路径的条目。
+
+7. **悬浮窗不是全屏遮罩**
+   宿主统一渲染，最大占屏幕 45%，四边至少留 48dp，
+   `FLAG_NOT_FOCUSABLE | FLAG_NOT_TOUCH_MODAL` —— 底部上滑、侧边返回、
+   顶部下拉、输入法都不会被挡。音量/锁机类命令在黑名单里直接拒绝。
 
 ---
 

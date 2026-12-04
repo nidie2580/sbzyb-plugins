@@ -1,10 +1,15 @@
 {
   "id": "cn.sbzyb.plugin.theme",
   "name": "主题工坊",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "author": "nidie2580",
-  "description": "一键循环切换强调色，保存到应用配置，重启后生效。",
-  "minAppVersion": 242,
+  "description": "自定义强调色与外观风格，带独立界面和悬浮窗演示。",
+  "minAppVersion": 243,
   "entry": "main.js",
-  "permissions": ["ui.theme", "ui.toast", "storage"]
+  "permissions": ["ui.theme", "ui.toast", "storage", "window.overlay"],
+  "ui": {
+    "page": "index.html",
+    "title": "主题工坊",
+    "nav": { "title": "主题", "icon": "palette" }
+  }
 }

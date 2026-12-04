@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>主题工坊</title>
+<style>
+  :root{
+    --bg:#111214; --card:#1b1d20; --ink:#f2f3f5; --mid:#9aa0a6;
+    --line:#2a2d31; --accent:#e8a838; --on-accent:#1a1400;
+  }
+  body.light{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#16181b; --mid:#6b7177;
+    --line:#e4e7eb; --on-accent:#ffffff;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font:14px/1.55 -apple-system,"Noto Sans SC","PingFang SC",sans-serif}
+  .wrap{padding:18px 18px 40px;max-width:720px;margin:0 auto}
+  h1{font-size:19px;margin:0 0 4px}
+  .sub{color:var(--mid);font-size:12px;margin-bottom:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:16px;margin-bottom:14px}
+  .label{font-size:12px;color:var(--mid);margin-bottom:10px;letter-spacing:.02em}
+  .preview{height:52px;border-radius:12px;display:flex;align-items:center;
+    justify-content:center;font-weight:700;font-size:13px;color:var(--on-accent);
+    background:var(--accent);transition:background .18s}
+  .swatches{display:flex;flex-wrap:wrap;gap:10px}
+  .sw{width:46px;height:46px;border-radius:13px;border:2px solid transparent;
+    cursor:pointer;position:relative;transition:transform .12s,border-color .12s}
+  .sw:active{transform:scale(.94)}
+  .sw.on{border-color:var(--ink)}
+  .sw.on:after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;
+    justify-content:center;color:#fff;font-size:16px;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .seg{display:flex;background:var(--bg);border:1px solid var(--line);
+    border-radius:12px;padding:3px;gap:3px;flex:1;min-width:210px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--mid);
+    padding:9px 6px;border-radius:9px;font-size:12.5px;cursor:pointer}
+  .seg button.on{background:var(--card);color:var(--ink);font-weight:600;
+    box-shadow:0 1px 3px rgba(0,0,0,.18)}
+  .btn{border:0;border-radius:12px;padding:12px 16px;font-size:13.5px;
+    font-weight:600;cursor:pointer;background:var(--accent);color:var(--on-accent)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500}
+  .btn:active{opacity:.82}
+  .full{width:100%;margin-top:12px}
+  .tip{color:var(--mid);font-size:11.5px;margin-top:10px;line-height:1.6}
+  .status{font-size:12px;color:var(--mid);margin-top:8px;min-height:18px}
+  .badge{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:999px;
+    background:var(--bg);border:1px solid var(--line);color:var(--mid);margin-left:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>主题工坊 <span class="badge" id="ver">v1.2.0</span></h1>
+  <div class="sub">选一个颜色，应用到助手的强调色与外观。</div>
+
+  <div class="card">
+    <div class="label">预览</div>
+    <div class="preview" id="preview">强调色预览</div>
+  </div>
+
+  <div class="card">
+    <div class="label">强调色</div>
+    <div class="swatches" id="swatches"></div>
+  </div>
+
+  <div class="card">
+    <div class="label">外观</div>
+    <div class="row">
+      <div class="seg" id="modeSeg">
+        <button data-dark="1">深色</button>
+        <button data-dark="0">浅色</button>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div class="seg" id="styleSeg">
+        <button data-style="0">经典</button>
+        <button data-style="1">Material 3</button>
+        <button data-style="2">MiuiX</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label">其他</div>
+    <button class="btn ghost full" id="overlayBtn" style="margin-top:0">试一下悬浮窗</button>
+    <div class="tip">悬浮窗由宿主渲染，最大只占屏幕 45%，四边留白保证底部上滑、侧边返回、顶部下拉都能用。</div>
+  </div>
+
+  <button class="btn full" id="applyBtn">应用到助手</button>
+  <div class="status" id="status"></div>
+</div>
+<!-- 逻辑由宿主注入 main.js，这里不要再引一次，否则会在 SBZYB 就绪前执行 -->
+</body>
+</html>

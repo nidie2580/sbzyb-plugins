@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "SBZYB 插件清单",
   "type": "object",
-  "required": ["id", "name", "version", "entry"],
+  "required": ["id", "name", "version"],
   "additionalProperties": false,
   "properties": {
     "id": {
@@ -10,33 +10,19 @@
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{1,63}$",
       "description": "全局唯一标识，建议用反向域名，例如 cn.sbzyb.plugin.theme"
     },
-    "name": {
-      "type": "string",
-      "minLength": 1,
-      "maxLength": 40,
-      "description": "显示名称"
-    },
-    "version": {
-      "type": "string",
-      "description": "插件版本，例如 1.0.0"
-    },
-    "author": {
-      "type": "string",
-      "description": "作者"
-    },
-    "description": {
-      "type": "string",
-      "description": "一句话说明"
-    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 40, "description": "显示名称" },
+    "version": { "type": "string", "description": "插件版本，例如 1.0.0" },
+    "author": { "type": "string" },
+    "description": { "type": "string" },
     "minAppVersion": {
       "type": "integer",
       "minimum": 0,
-      "description": "要求的最低助手版本号（versionCode，不是版本名）"
+      "description": "要求的最低助手 versionCode（不是版本名）"
     },
     "entry": {
       "type": "string",
       "default": "main.js",
-      "description": "入口脚本文件名，相对插件目录"
+      "description": "入口脚本，相对插件目录；不填默认 main.js。只有独立界面、不需要脚本时可以省略"
     },
     "permissions": {
       "type": "array",
@@ -48,11 +34,32 @@
           "ui.theme",
           "storage",
           "shell.exec",
+          "window.overlay",
           "net",
           "log"
         ]
-      },
-      "description": "能力声明。shell.exec 除了在这里声明，还需要用户在插件中心单独授权"
+      }
+    },
+    "ui": {
+      "type": "object",
+      "description": "独立界面与导航入口",
+      "additionalProperties": false,
+      "properties": {
+        "page": { "type": "string", "description": "界面 HTML，相对插件目录，例如 index.html" },
+        "title": { "type": "string", "description": "界面标题，默认用 name" },
+        "nav": {
+          "type": "object",
+          "description": "在主界面侧边栏/底部栏加一个入口",
+          "additionalProperties": false,
+          "properties": {
+            "title": { "type": "string", "maxLength": 8 },
+            "icon": {
+              "type": "string",
+              "description": "图标键：palette / package / wrench / info / settings / wifi，未知值用 wrench"
+            }
+          }
+        }
+      }
     }
   }
 }
