@@ -154,8 +154,18 @@ window.onReady = function (plugin) {
   buildSwatches();
   bind();
   render();
+  loadDevice();
 
   var chain = Promise.resolve();
+  // 先把宿主当前主题拉过来，避免界面和助手对不上
+  chain = chain.then(function () {
+    return SBZYB.ui.getTheme().then(function (t) {
+      if (t && t.accent) state.accent = t.accent;
+      if (t && typeof t.dark === 'boolean') state.dark = t.dark;
+      if (t && typeof t.style === 'number') state.style = t.style;
+      render();
+    });
+  }).catch(function () { });
   chain = chain.then(function () { return SBZYB.storage.get('accent'); })
     .then(function (v) { if (v) state.accent = v; })
     .then(function () { return SBZYB.storage.get('dark'); })
@@ -189,3 +199,28 @@ window.onBack = function () {
 window.onRun = function () {
   return SBZYB.ui.toast('这个插件有独立界面，请在插件中心点「打开界面」');
 };
+
+
+/** 读取设备信息：演示宿主提供的 device.* 工具 */
+function loadDevice() {
+  var box = $('dev');
+  if (!box) return;
+  Promise.all([
+    SBZYB.device.info(),
+    SBZYB.device.battery()
+  ]).then(function (r) {
+    var d = r[0] || {}, b = r[1] || {};
+    var scr = d.screen || {}, mem = d.memory || {}, sto = d.storage || {};
+    function gb(n) { return n ? (n / 1073741824).toFixed(1) + ' GB' : '—'; }
+    box.innerHTML = [
+      '型号：' + (d.manufacturer || '') + ' ' + (d.model || ''),
+      '系统：Android ' + (d.android || '?') + '（SDK ' + (d.sdk || '?') + '）',
+      '屏幕：' + (scr.widthPx || '?') + '×' + (scr.heightPx || '?') + ' · ' + (scr.densityDpi || '?') + ' dpi',
+      '内存：' + gb(mem.avail) + ' 可用 / ' + gb(mem.total),
+      '存储：' + gb(sto.free) + ' 可用 / ' + gb(sto.total),
+      '电量：' + (typeof b.level === 'number' ? b.level + '%' : '—') + (b.charging ? ' · 充电中' : '')
+    ].join('<br>');
+  }).catch(function (e) {
+    box.textContent = '读取失败：' + (e && e.message ? e.message : e);
+  });
+}

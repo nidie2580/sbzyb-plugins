@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>iOS 风格</title>
+<style>
+  :root{--bg:#0b0c0e;--card:#17191c;--ink:#f2f3f5;--mid:#9aa0a6;--line:#2a2d31;--accent:#0a84ff}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font:14px/1.55 -apple-system,"SF Pro Text","Noto Sans SC",sans-serif}
+  .wrap{padding:18px 18px 40px;max-width:720px;margin:0 auto}
+  h1{font-size:20px;margin:0 0 4px;letter-spacing:-.2px}
+  .sub{color:var(--mid);font-size:12px;margin-bottom:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  .label{font-size:12px;color:var(--mid);margin-bottom:10px}
+  .preview{border-radius:16px;padding:18px;background:linear-gradient(160deg,#0a84ff,#5e5ce6);color:#fff;
+    display:flex;align-items:center;justify-content:space-between}
+  .preview b{font-size:15px}
+  .preview span{font-size:11.5px;opacity:.85}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{flex:1;min-width:130px;border:0;border-radius:14px;padding:13px 14px;font-size:13.5px;font-weight:600;
+    background:var(--accent);color:#fff;cursor:pointer}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-weight:500}
+  .btn:active{opacity:.8}
+  .seg{display:flex;background:rgba(255,255,255,.06);border-radius:12px;padding:3px;gap:3px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--mid);padding:9px 6px;border-radius:9px;font-size:12.5px}
+  .seg button.on{background:rgba(255,255,255,.14);color:var(--ink);font-weight:600}
+  .row{display:flex;align-items:center;gap:12px;margin-top:10px}
+  .row label{width:72px;font-size:12px;color:var(--mid)}
+  input[type=range]{flex:1;accent-color:var(--accent)}
+  .val{width:44px;text-align:right;font-size:12px;color:var(--mid)}
+  .tip{font-size:11.5px;color:var(--mid);line-height:1.6;margin-top:8px}
+  .state{font-size:12px;color:var(--mid);margin-top:10px;min-height:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>iOS 风格</h1>
+  <div class="sub">一套仿 iOS 的配色 + 悬浮底部栏，随时可还原。</div>
+
+  <div class="card">
+    <div class="preview">
+      <div><b>今天</b><br><span>把助手的界面换成 iOS 的感觉</span></div>
+      <span>9:41</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label">快速切换</div>
+    <div class="btnrow">
+      <button class="btn" id="applyIos">应用 iOS 风格</button>
+      <button class="btn ghost" id="reset">恢复默认</button>
+    </div>
+    <div class="state" id="state"></div>
+  </div>
+
+  <div class="card">
+    <div class="label">配色</div>
+    <div class="seg" id="modeSeg">
+      <button data-mode="light">浅色</button>
+      <button data-mode="dark">深色</button>
+    </div>
+    <div class="seg" id="tintSeg" style="margin-top:10px">
+      <button data-tint="blue">蓝</button>
+      <button data-tint="pink">粉</button>
+      <button data-tint="green">绿</button>
+      <button data-tint="purple">紫</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="label">细节</div>
+    <div class="row">
+      <label>圆角</label>
+      <input type="range" id="radius" min="8" max="36" step="2" value="22">
+      <div class="val" id="radiusV">22</div>
+    </div>
+    <div class="row">
+      <label>字号</label>
+      <input type="range" id="font" min="0.9" max="1.2" step="0.05" value="1">
+      <div class="val" id="fontV">1.00</div>
+    </div>
+    <div class="seg" id="navSeg" style="margin-top:12px">
+      <button data-nav="pill">悬浮胶囊</button>
+      <button data-nav="classic">经典页签</button>
+    </div>
+    <div class="tip">悬浮胶囊就是 iOS 那种浮在底部的小药丸；文字和图标可以在别的插件里继续改。</div>
+  </div>
+</div>
+</body>
+</html>

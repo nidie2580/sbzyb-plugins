@@ -1,0 +1,15 @@
+{
+  "id": "cn.sbzyb.plugin.iosui",
+  "name": "iOS 风格",
+  "version": "1.0.0",
+  "author": "nidie2580",
+  "description": "仿 iOS 的配色与悬浮底部栏，一键切换，可随时恢复默认。",
+  "minAppVersion": 246,
+  "entry": "main.js",
+  "permissions": ["ui.theme", "ui.nav", "ui.toast", "storage"],
+  "ui": {
+    "page": "index.html",
+    "title": "iOS 风格",
+    "nav": { "title": "iOS", "icon": "sparkles" }
+  }
+}
